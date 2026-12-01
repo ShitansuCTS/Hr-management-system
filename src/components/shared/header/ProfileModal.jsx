@@ -51,10 +51,7 @@ const ProfileModal = () => {
 
     if (profileImageRefreshPromise.current) {
       try {
-        const refreshedUser = await profileImageRefreshPromise.current;
-        if (!refreshedUser?.profileImageUrl || refreshedUser.profileImageUrl === profileImageUrl) {
-          setProfileImageFailed(true);
-        }
+        await profileImageRefreshPromise.current;
       } catch (error) {
         console.error("Failed to refresh profile image URL:", error);
         setProfileImageFailed(true);
