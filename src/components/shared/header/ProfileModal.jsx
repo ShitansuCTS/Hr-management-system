@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import {
   FiActivity,
   FiBell,
@@ -30,6 +30,67 @@ const ProfileModal = () => {
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
   const clearAuth = useAuthStore((state) => state.clearAuth);
+  const refreshProfile = useAuthStore((state) => state.refreshProfile);
+  const [profileImageFailed, setProfileImageFailed] = useState(false);
+  const profileImageRefreshAttempted = useRef(false);
+  const profileImageRefreshPromise = useRef(null);
+  const profileImageUrl = user?.profileImageUrl;
+  const profileImageSrc =
+    profileImageUrl && !profileImageFailed
+      ? profileImageUrl
+      : "/images/avatar/1.png";
+
+  useEffect(() => {
+    profileImageRefreshAttempted.current = false;
+    profileImageRefreshPromise.current = null;
+    setProfileImageFailed(false);
+  }, [user?.id]);
+
+  const handleProfileImageError = async () => {
+    if (!profileImageUrl || profileImageFailed) return;
+
+    if (profileImageRefreshPromise.current) {
+      try {
+        const refreshedUser = await profileImageRefreshPromise.current;
+        if (!refreshedUser?.profileImageUrl || refreshedUser.profileImageUrl === profileImageUrl) {
+          setProfileImageFailed(true);
+        }
+      } catch (error) {
+        console.error("Failed to refresh profile image URL:", error);
+        setProfileImageFailed(true);
+      }
+      return;
+    }
+
+    if (profileImageRefreshAttempted.current) {
+      setProfileImageFailed(true);
+      return;
+    }
+
+    profileImageRefreshAttempted.current = true;
+    const refreshRequest = refreshProfile();
+    profileImageRefreshPromise.current = refreshRequest;
+
+    try {
+      const refreshedUser = await refreshRequest;
+      if (!refreshedUser?.profileImageUrl || refreshedUser.profileImageUrl === profileImageUrl) {
+        setProfileImageFailed(true);
+      }
+    } catch (error) {
+      console.error("Failed to refresh profile image URL:", error);
+      setProfileImageFailed(true);
+    } finally {
+      if (profileImageRefreshPromise.current === refreshRequest) {
+        profileImageRefreshPromise.current = null;
+      }
+    }
+  };
+
+  const handleProfileImageLoad = () => {
+    if (!profileImageFailed) {
+      profileImageRefreshAttempted.current = false;
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -62,21 +123,24 @@ const ProfileModal = () => {
     <div className="dropdown nxl-h-item">
       <a href="#" data-bs-toggle="dropdown" role="button" data-bs-auto-close="outside">
         <img
-          src={user?.profileImageUrl || "/images/avatar/1.png"}
+          src={profileImageSrc}
           alt="user-image"
           className="img-fluid user-avtar me-0"
           style={{ width: "40px", height: "40px" }}
+          onError={handleProfileImageError}
+          onLoad={handleProfileImageLoad}
         />
       </a>
       <div className="dropdown-menu dropdown-menu-end nxl-h-dropdown nxl-user-dropdown">
         <div className="dropdown-header">
           <div className="d-flex align-items-center">
             <img
-              src={user?.profileImageUrl || "/images/avatar/1.png"}
-              // src={user?.profileImageUrl || "/images/avatar/1.png"}
+              src={profileImageSrc}
               alt="user-image"
               className="img-fluid user-avtar"
               style={{ width: "40px", height: "40px" }}
+              onError={handleProfileImageError}
+              onLoad={handleProfileImageLoad}
             />
             <div>
               <h6 className="text-dark mb-0">
