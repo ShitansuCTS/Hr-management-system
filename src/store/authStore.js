@@ -106,7 +106,7 @@ export const useAuthStore = create((set, get) => ({
     // =============================
     // Fetch Profile
     // =============================
-    fetchProfile: async (force = false) => {
+    fetchProfile: async (force = false, retainUserOnError = false) => {
         const requestVersion = authRequestVersion;
 
         try {
@@ -131,13 +131,20 @@ export const useAuthStore = create((set, get) => ({
 
             if (requestVersion !== authRequestVersion) return get().user;
 
+            if (retainUserOnError) {
+                set({
+                    loading: false,
+                    initialized: true,
+                });
+                return get().user;
+            }
+
             set({
                 user: null,
                 loading: false,
                 initialized: true,
                 isAuthenticated: false,
             });
-
             return null;
         }
     },
@@ -159,7 +166,7 @@ export const useAuthStore = create((set, get) => ({
     // Refresh Profile
     // =============================
     refreshProfile: async () => {
-        return await get().fetchProfile(true);
+        return await get().fetchProfile(true, true);
     },
 
     // =============================
