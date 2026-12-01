@@ -24,6 +24,70 @@ const subscriptionsList = [
   "Statements",
   "Subscriptions",
 ];
+
+function getProfileInitials(fullName) {
+  const nameParts = fullName?.trim().split(/\s+/).filter(Boolean) || [];
+  const firstInitial = nameParts[0]?.[0] || "";
+  const surnameInitial = nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : "";
+
+  return `${firstInitial}${surnameInitial}`.toUpperCase() || "U";
+}
+
+function ProfileModalAvatar({
+  user,
+  imageUrl,
+  imageFailed,
+  loadedImageUrl,
+  className,
+  onError,
+  onLoad,
+}) {
+  const imageLoaded = imageUrl === loadedImageUrl;
+
+  return (
+    <div
+      className={className}
+      role="img"
+      aria-label={`${user?.fullName || "User"} profile image`}
+      style={{
+        width: "40px",
+        height: "40px",
+        position: "relative",
+        display: "inline-flex",
+        flexShrink: 0,
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        borderRadius: "50%",
+        backgroundColor: "#e9eef8",
+        color: "#3156d3",
+        fontSize: "13px",
+        fontWeight: 600,
+      }}
+    >
+      {(!imageUrl || imageFailed || !imageLoaded) && (
+        <span aria-hidden="true">{getProfileInitials(user?.fullName)}</span>
+      )}
+      {imageUrl && !imageFailed && (
+        <img
+          src={imageUrl}
+          alt=""
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            visibility: imageLoaded ? "visible" : "hidden",
+          }}
+          onError={onError}
+          onLoad={onLoad}
+        />
+      )}
+    </div>
+  );
+}
+
 const ProfileModal = () => {
   const router = useRouter();
 
@@ -32,18 +96,16 @@ const ProfileModal = () => {
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const refreshProfile = useAuthStore((state) => state.refreshProfile);
   const [profileImageFailed, setProfileImageFailed] = useState(false);
+  const [loadedProfileImageUrl, setLoadedProfileImageUrl] = useState(null);
   const profileImageRefreshAttempted = useRef(false);
   const profileImageRefreshPromise = useRef(null);
   const profileImageUrl = user?.profileImageUrl;
-  const profileImageSrc =
-    profileImageUrl && !profileImageFailed
-      ? profileImageUrl
-      : "/images/avatar/1.png";
 
   useEffect(() => {
     profileImageRefreshAttempted.current = false;
     profileImageRefreshPromise.current = null;
     setProfileImageFailed(false);
+    setLoadedProfileImageUrl(null);
   }, [user?.id]);
 
   const handleProfileImageError = async () => {
@@ -84,6 +146,7 @@ const ProfileModal = () => {
   };
 
   const handleProfileImageLoad = () => {
+    setLoadedProfileImageUrl(profileImageUrl);
     if (!profileImageFailed) {
       profileImageRefreshAttempted.current = false;
     }
@@ -119,11 +182,12 @@ const ProfileModal = () => {
   return (
     <div className="dropdown nxl-h-item">
       <a href="#" data-bs-toggle="dropdown" role="button" data-bs-auto-close="outside">
-        <img
-          src={profileImageSrc}
-          alt="user-image"
+        <ProfileModalAvatar
+          user={user}
+          imageUrl={profileImageUrl}
+          imageFailed={profileImageFailed}
+          loadedImageUrl={loadedProfileImageUrl}
           className="img-fluid user-avtar me-0"
-          style={{ width: "40px", height: "40px" }}
           onError={handleProfileImageError}
           onLoad={handleProfileImageLoad}
         />
@@ -131,11 +195,12 @@ const ProfileModal = () => {
       <div className="dropdown-menu dropdown-menu-end nxl-h-dropdown nxl-user-dropdown">
         <div className="dropdown-header">
           <div className="d-flex align-items-center">
-            <img
-              src={profileImageSrc}
-              alt="user-image"
+            <ProfileModalAvatar
+              user={user}
+              imageUrl={profileImageUrl}
+              imageFailed={profileImageFailed}
+              loadedImageUrl={loadedProfileImageUrl}
               className="img-fluid user-avtar"
-              style={{ width: "40px", height: "40px" }}
               onError={handleProfileImageError}
               onLoad={handleProfileImageLoad}
             />
