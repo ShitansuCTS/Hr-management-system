@@ -3,22 +3,40 @@ import React from "react";
 import Link from "next/link";
 import { BsPatchCheckFill } from "react-icons/bs";
 import { FiEdit, FiMail, FiMapPin, FiPhone, FiTrash2 } from "react-icons/fi";
+import ProfileImageWithInitials from "@/components/shared/ProfileImageWithInitials";
 
-const Profile = ({ user, onEdit }) => {
+const Profile = ({ user, onEdit, showInitialsFallback = false }) => {
   return (
     <div className="card stretch stretch-full">
       <div className="card-body">
         <div className="mb-4 text-center">
           <div className="wd-150 ht-150 mx-auto mb-3 position-relative">
-            <div className="avatar-image wd-150 ht-150 border border-5 border-gray-3">
-              <img
-                src={user?.profileImageUrl || "/images/avatar/1.png"}
-                alt="img"
-                width="140"
-                height="140"
-                className="img-fluid"
+            {showInitialsFallback ? (
+              <ProfileImageWithInitials
+                src={user?.profileImageUrl}
+                name={user?.fullName}
+                className="avatar-image wd-150 ht-150 border border-5 border-gray-3"
+                style={{
+                  width: "150px",
+                  height: "150px",
+                  maxWidth: "150px",
+                  maxHeight: "150px",
+                  minWidth: "150px",
+                  minHeight: "150px",
+                  fontSize: "32px",
+                }}
               />
-            </div>
+            ) : (
+              <div className="avatar-image wd-150 ht-150 border border-5 border-gray-3">
+                <img
+                  src={user?.profileImageUrl || "/images/avatar/1.png"}
+                  alt="img"
+                  width="140"
+                  height="140"
+                  className="img-fluid"
+                />
+              </div>
+            )}
             <div
               className="wd-10 ht-10 text-success rounded-circle position-absolute translate-middle"
               style={{ top: "76%", right: "10px" }}

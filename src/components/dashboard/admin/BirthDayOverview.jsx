@@ -13,6 +13,7 @@ import { usehrdashboardStore } from "@/store/usehrdashboardStore";
 import { useRouter } from "next/navigation";
 import "@/style/dashboard/admin/dashboard.css";
 import HolidayTableSkeleton from "@/components/loaders/HolidayTableSkeleton";
+import ProfileImageWithInitials from "@/components/shared/ProfileImageWithInitials";
 
 
 const BirthDayOverview = ({ title }) => {
@@ -125,19 +126,15 @@ const BirthDayOverview = ({ title }) => {
                                                                 height: "42px",
                                                             }}
                                                         >
-                                                            <div className="avatar-image">
-                                                                <img
-                                                                    src={
-                                                                        emp.profileImageUrl ||
-                                                                        "https://duralux-next.vercel.app/_next/image?url=%2Fimages%2Favatar%2F1.png&w=96&q=75"
-                                                                    }
-                                                                    alt={
-                                                                        emp.fullName ||
-                                                                        "user-img"
-                                                                    }
-                                                                    className="img-fluid"
-                                                                />
-                                                            </div>
+                                                            <ProfileImageWithInitials
+                                                                src={emp.profileImageUrl}
+                                                                name={emp.fullName}
+                                                                className="avatar-image"
+                                                                style={{
+                                                                    width: "40px",
+                                                                    height: "40px",
+                                                                }}
+                                                            />
 
                                                             {/* Birthday indicator */}
                                                             {isToday && (

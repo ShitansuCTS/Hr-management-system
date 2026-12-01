@@ -12,6 +12,7 @@ import { usehrdashboardStore } from "@/store/usehrdashboardStore";
 import { FaAward } from "react-icons/fa";
 import LeavesBalance from "@/components/loaders/LeavesBalanceLoaders";
 import "@/style/dashboard/admin/dashboard.css";
+import ProfileImageWithInitials from "@/components/shared/ProfileImageWithInitials";
 
 const WorkAniversaryOverview = ({ footerShow, title, btnFooter }) => {
     const { refreshKey, isRemoved, isExpanded, handleRefresh, handleExpand, handleDelete } =
@@ -92,17 +93,14 @@ const WorkAniversaryOverview = ({ footerShow, title, btnFooter }) => {
                                                     height: "42px",
                                                 }}
                                             >
-                                                <img
-                                                    src={
-                                                        emp.profileImageUrl ||
-                                                        `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                                            emp.fullName || "User"
-                                                        )}&background=3454d1&color=fff&size=128`
-                                                    }
-                                                    alt={
-                                                        emp.fullName || "Employee"
-                                                    }
-                                                    className="img-fluid"
+                                                <ProfileImageWithInitials
+                                                    src={emp.profileImageUrl}
+                                                    name={emp.fullName}
+                                                    className="avatar-image"
+                                                    style={{
+                                                        width: "40px",
+                                                        height: "40px",
+                                                    }}
                                                 />
                                             </div>
 
