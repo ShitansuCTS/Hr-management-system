@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import TabOverviewContent from "@/components/customersView/TabOverviewContent";
 import TabNotificationsContent from "@/components/customersView/TabNotificationsContent";
 import TabActivityContent from "@/components/customersView/TabActivityContent";
@@ -19,6 +19,7 @@ import LeaveBalanceContent from "../customersView/LeaveBalanceContent";
 
 const ProfileContent = () => {
   const params = useParams();
+  const pathname = usePathname();
   const employeeIdFromRoute = params?.employeeId;
   const [editSidebarOpen, setEditSidebarOpen] = useState(false);
   const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
@@ -85,6 +86,7 @@ const ProfileContent = () => {
         ) : (
           <Profile
             user={currentUser}
+            showInitialsFallback={pathname === "/customers/profile"}
             onEdit={employeeIdFromRoute && isAdmin ? () => setEditSidebarOpen(true) : undefined}
           />
         )}
